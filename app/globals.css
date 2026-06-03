@@ -1,26 +1,252 @@
 @import "tailwindcss";
 
+/* =================================================================
+   RELAY — design tokens
+   Two contexts share one system:
+   · Relay  → product / staff surfaces  (electric indigo + ink)
+   · Crave  → customer / restaurant brand (flame + warm ink)
+   Status colours are owned by the order lifecycle and never reused
+   as brand accents, so state stays legible at a glance.
+   ================================================================= */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* ---- Relay surfaces (cool, faintly indigo-tinted neutrals) ---- */
+  --bg-base: oklch(0.984 0.004 277);
+  --bg-subtle: oklch(0.966 0.006 277);
+  --bg-surface: oklch(1 0 0);
+
+  /* ---- Ink ramp (body text clears 4.5:1 on white & on --bg-base) ---- */
+  --ink: oklch(0.22 0.021 277);
+  --text-secondary: oklch(0.43 0.018 277);
+  --text-muted: oklch(0.546 0.016 277);
+  --text-faint: oklch(0.66 0.012 277);
+
+  /* ---- Relay brand (electric indigo) ---- */
+  --brand: oklch(0.535 0.235 281);
+  --brand-hover: oklch(0.47 0.22 281);
+  --brand-press: oklch(0.41 0.2 281);
+  --brand-tint: oklch(0.955 0.03 281);
+  --brand-tint-border: oklch(0.9 0.055 281);
+  --brand-contrast: oklch(0.985 0.01 281);
+  --brand-ring: oklch(0.535 0.235 281 / 0.32);
+
+  /* ---- Ink controls (tool-like neutral actions) ---- */
+  --control-ink: oklch(0.255 0.018 277);
+  --control-ink-hover: oklch(0.2 0.018 277);
+
+  /* ---- Crave brand (customer / restaurant) ---- */
+  --crave-ink: oklch(0.24 0.03 40);
+  --crave-flame: oklch(0.62 0.213 33);
+  --crave-flame-hover: oklch(0.552 0.2 33);
+  --crave-gold: oklch(0.82 0.152 78);
+  --crave-tint: oklch(0.955 0.032 45);
+  --crave-bg: oklch(0.984 0.009 62);
+  --crave-ring: oklch(0.62 0.213 33 / 0.3);
+
+  /* ---- Order status ---- */
+  --st-queued-dot: oklch(0.62 0.012 277);
+  --st-queued-bg: oklch(0.964 0.005 277);
+  --st-queued-text: oklch(0.42 0.016 277);
+  --st-prep-dot: oklch(0.75 0.16 66);
+  --st-prep-bg: oklch(0.972 0.042 80);
+  --st-prep-text: oklch(0.52 0.13 58);
+  --st-ready-dot: oklch(0.72 0.18 150);
+  --st-ready-bg: oklch(0.965 0.052 155);
+  --st-ready-text: oklch(0.48 0.15 152);
+  --st-cancel-dot: oklch(0.62 0.2 25);
+  --st-cancel-bg: oklch(0.962 0.03 25);
+  --st-cancel-text: oklch(0.52 0.18 25);
+
+  /* ---- Structure ---- */
+  --border: oklch(0.905 0.005 277);
+  --border-strong: oklch(0.84 0.008 277);
+  --border-subtle: oklch(0.952 0.004 277);
+  --radius-sm: 0.5rem;
+  --radius: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+
+  --shadow-xs: 0 1px 2px 0 oklch(0.22 0.02 277 / 0.06);
+  --shadow-sm: 0 1px 3px 0 oklch(0.22 0.02 277 / 0.08), 0 1px 2px -1px oklch(0.22 0.02 277 / 0.05);
+  --shadow-md: 0 8px 20px -6px oklch(0.22 0.02 277 / 0.12), 0 2px 6px -2px oklch(0.22 0.02 277 / 0.06);
+  --shadow-lg: 0 22px 48px -16px oklch(0.22 0.02 277 / 0.24);
+  --shadow-flame: 0 10px 28px -8px oklch(0.62 0.213 33 / 0.4);
+  --shadow-brand: 0 10px 28px -8px oklch(0.535 0.235 281 / 0.4);
+
+  /* ---- Semantic z-index scale ---- */
+  --z-base: 0;
+  --z-dropdown: 1000;
+  --z-sticky: 1100;
+  --z-backdrop: 1200;
+  --z-modal: 1300;
+  --z-toast: 1400;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg-base);
+  --color-foreground: var(--ink);
+
+  --color-canvas: var(--bg-base);
+  --color-subtle: var(--bg-subtle);
+  --color-surface: var(--bg-surface);
+
+  --color-ink: var(--ink);
+  --color-secondary: var(--text-secondary);
+  --color-muted: var(--text-muted);
+  --color-faint: var(--text-faint);
+
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-tint: var(--brand-tint);
+  --color-brand-contrast: var(--brand-contrast);
+  --color-control: var(--control-ink);
+  --color-control-hover: var(--control-ink-hover);
+
+  --color-flame: var(--crave-flame);
+  --color-flame-hover: var(--crave-flame-hover);
+  --color-gold: var(--crave-gold);
+  --color-crave-ink: var(--crave-ink);
+
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-line-subtle: var(--border-subtle);
+
+  --font-sans: var(--font-inter), 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: var(--font-anton), 'Arial Narrow', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', 'Fira Code', monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  border-color: var(--border);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-base);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Display type: condensed grotesque for brand moments only */
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+/* Consistent focus ring across every surface */
+*:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 5px;
+}
+.focus-flame:focus-visible {
+  outline-color: var(--crave-flame);
+}
+
+button,
+a,
+select,
+input,
+textarea,
+label[role="button"] {
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+  transition-duration: 160ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---- Shared surface primitives (one vocabulary everywhere) ---- */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.hairline {
+  border-color: var(--border-subtle);
+}
+
+/* Subtle dotted grid for empty canvases / heroes */
+.grid-canvas {
+  background-image: radial-gradient(oklch(0.55 0.215 277 / 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.grid-canvas-flame {
+  background-image: radial-gradient(oklch(0.62 0.213 33 / 0.08) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Tape-strip noise to keep flat ink panels from feeling dead */
+.ink-panel {
+  background:
+    radial-gradient(120% 120% at 0% 0%, oklch(0.3 0.05 277 / 0.6), transparent 60%),
+    var(--crave-ink);
+}
+
+/* ---- Motion ---- */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pop-in {
+  0% { opacity: 0; transform: scale(0.94); }
+  60% { transform: scale(1.01); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes scan-sweep {
+  0% { transform: translateY(-110%); }
+  100% { transform: translateY(110%); }
+}
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 var(--st-ready-dot); opacity: 0.55; }
+  70% { box-shadow: 0 0 0 14px transparent; opacity: 0; }
+  100% { box-shadow: 0 0 0 0 transparent; opacity: 0; }
+}
+@keyframes shimmer {
+  100% { transform: translateX(100%); }
+}
+@keyframes ticker {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-fade-up { animation: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-fade-in { animation: fade-in 0.4s ease-out both; }
+.animate-pop-in { animation: pop-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Skeleton shimmer */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-subtle);
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, oklch(1 0 0 / 0.6), transparent);
+  animation: shimmer 1.4s infinite;
+}
+
+/* Hide scrollbars on horizontal rails */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
